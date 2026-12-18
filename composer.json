@@ -1,5 +1,5 @@
 {
-    "name": "theaarch/laravel-oceanpay",
+    "name": "theaarch/laravel-oceanpay-manager",
     "require": {
         "php": "^8.3",
         "ext-curl": "*",
