@@ -32,7 +32,7 @@ class OceanpayManager extends Manager implements Contracts\Factory
     protected bool $registersRoutes = true;
 
     /**
-     * Get a new driver instance, configured from `config('oceanpay.{driver}')`.
+     * Get a new driver instance, with no settings until `setConfig()` or `setChannel()`.
      *
      * Unlike Laravel's other managers, drivers are not shared: every call returns a new
      * instance, so `setConfig()` and `setChannel()` never affect another caller.
@@ -134,9 +134,7 @@ class OceanpayManager extends Manager implements Contracts\Factory
     /**
      * Build a provider instance with the settings, e.g. when registering a driver:
      *
-     *     Oceanpay::extend('pay1', fn ($app) => Oceanpay::buildProvider(
-     *         Pay1Provider::class, $app['config']['oceanpay.pay1'] ?? []
-     *     ));
+     *     Oceanpay::extend('pay1', fn () => Oceanpay::buildProvider(Pay1Provider::class));
      *
      * @template TProvider of AbstractProvider
      *

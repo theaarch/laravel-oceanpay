@@ -82,7 +82,7 @@ $account = Oceanpay::balances($providerChannel)->queryAccount();
 
 ### Configuring a driver yourself
 
-`Oceanpay::driver('hook')` returns a driver configured from `config('oceanpay.hook')`. Configure it with settings from anywhere, such as your database:
+`Oceanpay::driver('hook')` returns a driver with no settings. Configure it with settings from anywhere, such as your database:
 
 ```php
 use Theaarch\Oceanpay\Data\Order;
@@ -103,7 +103,7 @@ $account = $gateway->queryAccount();
 
 Unlike Socialite, every `Oceanpay::driver()` call returns a new instance, so `setConfig()` only changes your own `$gateway`: one account's settings never carry over into another call or queued job.
 
-A driver configured with `setConfig()` has no provider channel, so its webhook URL cannot name one: webhooks for its orders and payouts go to the driver's own config-verified route, if it has one. For anything that receives webhooks, configure the driver with a provider channel instead, which sets its settings and webhook URL together:
+A driver configured with `setConfig()` has no provider channel, so it has no webhook URL: its orders and payouts are sent without one. For anything that receives webhooks, configure the driver with a provider channel instead, which sets its settings and webhook URL together:
 
 ```php
 $gateway = Oceanpay::driver('hook')->setChannel($providerChannel); // the same as Oceanpay::channel($providerChannel)
@@ -138,11 +138,11 @@ use Theaarch\Oceanpay\Facades\Oceanpay;
 
 public function boot(): void
 {
-    Oceanpay::extend('pay1', function ($app) {
-        return Oceanpay::buildProvider(Pay1Provider::class, $app['config']['oceanpay.pay1'] ?? []);
-    });
+    Oceanpay::extend('pay1', fn () => Oceanpay::buildProvider(Pay1Provider::class));
 }
 ```
+
+A driver ships no config file and registers no routes of its own: its settings come from the provider channel (or `setConfig()`), and its webhooks arrive at the `oceanpay.webhook` route.
 
 A minimal driver:
 
@@ -190,7 +190,7 @@ class Pay1Provider extends AbstractProvider implements Payments
 
 Inside the driver:
 
-- `$this->getConfig('client_id')` reads the channel's settings, or the config the driver was registered with.
+- `$this->getConfig('client_id')` reads the channel's settings, or those given to `setConfig()`.
 - `$this->getChannel()?->getProviderChannelCode()` is the provider's code for the channel.
 - `$this->webhookUrl('payment')` is the channel's webhook URL, to send as the notify URL.
 - `parseWebhook()` verifies the webhook and returns `WebhookEvent::paymentSucceeded(...)`, `payoutSucceeded(...)`, `payoutFailed(...)` or `ignored()`. Throw `InvalidWebhookException` when it cannot be verified, or `WebhookConfigurationException` when the settings needed to verify it are missing. `$this->ensureWebhookIpIsAllowed($request, $allowedIps)` checks an IP allowlist.
